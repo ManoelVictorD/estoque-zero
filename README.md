@@ -30,7 +30,7 @@ npm run build:web   # painel
 npm start           # http://localhost:3000
 ```
 
-O seed imprime no log o e-mail e a senha do dono da loja de exemplo (só aparecem ali). Entre no painel, faça uma saída no produto "Feijão carioca 1 kg" (saldo 8, mínimo 12) e veja o alerta nascer. Sem `DATABASE_URL`, o banco é em memória (pg-mem) — **não persiste entre reinícios**. É demonstração.
+O seed cria a loja de exemplo com 8 produtos; a senha do dono vem de `SEED_ADMIN_PASSWORD` e **nunca é impressa no log**. Entre no painel, faça uma saída no produto "Feijão carioca 1 kg" (saldo 8, mínimo 12) e veja o alerta nascer. Sem `DATABASE_URL`, o banco é em memória (pg-mem) — **não persiste entre reinícios**. É demonstração.
 
 ## Produção (Docker)
 

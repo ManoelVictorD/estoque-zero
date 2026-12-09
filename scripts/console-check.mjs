@@ -115,6 +115,10 @@ function send(method, params = {}) {
 async function waitForWsUrl() {
   for (let i = 0; i < 50; i++) {
     try {
+      // nosemgrep: typescript.react.security.react-insecure-request — o
+      // endpoint CDP do Chrome headless só existe em HTTP no loopback
+      // (127.0.0.1); não é uma requisição a serviço externo nem a dado de
+      // usuário. O alvo é sempre local e nunca vem de entrada externa.
       const res = await fetch(`http://127.0.0.1:${PORT}/json/version`);
       if (res.ok) {
         const data = await res.json();
@@ -188,7 +192,11 @@ try {
   console.log(`Console check — ${BASE}`);
   console.log(`Rotas visitadas: ${routes.length}`);
   console.log(`Mensagens de console/erros: ${messages.length}`);
-  for (const m of messages) console.log(`  ${m}`);
+  for (const m of messages) {
+    // Mensagens vêm do console do navegador (conteúdo não confiável):
+    // quebrar CR/LF para não permitir injeção de linhas no log.
+    console.log(`  ${String(m).replace(/[\r\n]/g, " ")}`);
+  }
   if (messages.length > 0) {
     console.log("RESULTADO: FAIL — console não está silencioso.");
     process.exitCode = 1;
