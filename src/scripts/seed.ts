@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import { config } from "../config.js";
 import { createDb } from "../db.js";
 import { audit, createProduct, createTenant, createUser, getTenantBySlug } from "../store.js";
@@ -6,12 +5,10 @@ import { hashPassword } from "../passwords.js";
 
 /**
  * Seed da demo: cria a loja "Mercado Exemplo" com produtos e um usuário
- * dono, e imprime a senha gerada UMA vez no log. Rode com:
- *   npm run seed
- *
- * A senha é efêmera e impressa no log da primeira subida (mesmo padrão do
- * cobra-pix). Para senha fixa, gere com `npm run hash-password` e use
- * ADMIN_PASSWORD_HASH / SEED_* no ambiente.
+ * dono. A senha do dono VEM do ambiente e NUNCA é impressa (fail-closed):
+ *   SEED_ADMIN_PASSWORD="SenhaForte123!" npm run seed
+ * Sem a variável o seed aborta — gerar senha e imprimi-la no log era
+ * registro de credencial em texto claro e foi removido.
  */
 const DEMO_PRODUCTS = [
   { sku: "ARZ-001", name: "Arroz branco 5 kg", unit: "pct", category: "Mercearia", priceCents: 2490, stock: 42, minStock: 10 },
@@ -25,6 +22,7 @@ const DEMO_PRODUCTS = [
 ];
 
 const db = await createDb(config.databaseUrl);
+let aborted = false;
 try {
   const slug = process.env.SEED_TENANT_SLUG ?? "mercado-exemplo";
   const email = process.env.SEED_ADMIN_EMAIL ?? "dono@mercado-exemplo.local";
@@ -37,33 +35,43 @@ try {
   if (existing.rows.length > 0) {
     console.log(`Usuário ${email} já existe — nada a fazer.`);
   } else {
-    const password = process.env.SEED_ADMIN_PASSWORD ?? randomBytes(9).toString("base64url");
-    const user = await createUser(db.client, {
-      tenantId: tenant.id,
-      email,
-      passwordHash: await hashPassword(password),
-      role: "owner",
-    });
-    await audit(db.client, {
-      tenantId: tenant.id,
-      actor: "seed",
-      action: "tenant.seed",
-      resource: `tenant:${tenant.id}`,
-    });
-    console.log(`Usuário dono criado: ${email}`);
-    console.log(`Senha inicial (anote — só aparece aqui): ${password}`);
-    void user;
-  }
-  for (const p of DEMO_PRODUCTS) {
-    const found = await db.client.query(
-      `SELECT id FROM products WHERE tenant_id = $1 AND sku = $2`,
-      [tenant.id, p.sku],
-    );
-    if (found.rows.length === 0) {
-      await createProduct(db.client, { tenantId: tenant.id, ...p });
+    const password = process.env.SEED_ADMIN_PASSWORD;
+    if (!password) {
+      console.error(
+        "SEED_ADMIN_PASSWORD não definida — o seed não cria usuário sem senha conhecida. " +
+          "Rode com SEED_ADMIN_PASSWORD=\"SenhaForte123!\" npm run seed.",
+      );
+      process.exitCode = 1;
+      aborted = true;
+    } else {
+      const user = await createUser(db.client, {
+        tenantId: tenant.id,
+        email,
+        passwordHash: await hashPassword(password),
+        role: "owner",
+      });
+      await audit(db.client, {
+        tenantId: tenant.id,
+        actor: "seed",
+        action: "tenant.seed",
+        resource: `tenant:${tenant.id}`,
+      });
+      console.log(`Usuário dono criado: ${email} (senha definida via SEED_ADMIN_PASSWORD, não impressa).`);
+      void user;
     }
   }
-  console.log(`Seed concluído: ${DEMO_PRODUCTS.length} produtos de demonstração.`);
+  if (!aborted) {
+    for (const p of DEMO_PRODUCTS) {
+      const found = await db.client.query(
+        `SELECT id FROM products WHERE tenant_id = $1 AND sku = $2`,
+        [tenant.id, p.sku],
+      );
+      if (found.rows.length === 0) {
+        await createProduct(db.client, { tenantId: tenant.id, ...p });
+      }
+    }
+    console.log(`Seed concluído: ${DEMO_PRODUCTS.length} produtos de demonstração.`);
+  }
 } finally {
   await db.close();
 }

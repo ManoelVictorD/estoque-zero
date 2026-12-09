@@ -180,7 +180,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Scorecard
-        uses: ossf/scorecard-action@05b42c624433fc40578a4040d5cf5e36ddca8cde # v2.4.2
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
         with:
           results_file: results.sarif
           results_format: sarif
@@ -204,6 +204,47 @@ jobs:
         run: gh actions-lock --verify
         env:
           GH_TOKEN: ${{ github.token }}
+
+  console:
+    name: Console silencioso (A39)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24.22.3
+          cache: npm
+      - run: npm ci
+      - run: npm --prefix web ci
+      - run: npm run build
+      - run: npm --prefix web run build
+      # A39 — o console tem que estar TOTALMENTE silencioso (zero
+      # mensagens de qualquer nível). O servidor sobe em modo demo
+      # (sem DATABASE_URL o banco é pg-mem em memória; o cadastro
+      # público fica ligado só para o prepareData do script criar a
+      # loja de teste) e o script scripts/console-check.mjs abre o
+      # painel no Chrome pré-instalado do runner, pilotado via CDP com
+      # o WebSocket nativo do Node 24 — SEM dependência nova: o
+      # `npm install playwright` travou o sankey-vivo num check de
+      # segurança do sistema (08/12/2026), por isso a rota é o
+      # navegador do runner. Sem Chrome pré-instalado o script aborta
+      # com exit 2 e mensagem clara (nada é instalado). O servidor
+      # escuta em 0.0.0.0:3000 e o check usa o padrão
+      # http://localhost:3000 (não há base path no Vite deste repo —
+      # o front é servido pelo próprio servidor na raiz).
+      - name: Console silencioso (A39)
+        run: |
+          ALLOW_PUBLIC_SIGNUP=true node dist/index.js > /tmp/estoque-zero-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            curl -fsS -o /dev/null http://127.0.0.1:3000/health && break
+            sleep 1
+          done
+          curl -fsS -o /dev/null http://127.0.0.1:3000/health
+          node scripts/console-check.mjs
 
   zizmor:
     name: Zizmor (auditoria dos workflows)
