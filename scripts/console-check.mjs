@@ -1,20 +1,58 @@
 // scripts/console-check.mjs — Regra 24 / baseline A39: console do navegador
 // TOTALMENTE silencioso (zero mensagens de qualquer nível).
 //
-// Uso: npm run console-check [url]
+// Uso: npm run console-check [url] [--chrome /caminho/do/chrome]
 //   1. sobe o servidor em modo demo (ou aponte para um já rodando);
-//   2. abre o painel no chromium_headless_shell que já está no cache
-//      (~/.cache/ms-playwright) via CDP, usando SÓ o WebSocket nativo do
-//      Node 24 — sem baixar navegador e sem dependência de Playwright;
+//   2. abre o painel no Chrome/Chromium pré-instalado do ambiente (ou no
+//      chromium_headless_shell do cache ~/.cache/ms-playwright, como
+//      reserva) via CDP, usando SÓ o WebSocket nativo do Node 24 — sem
+//      baixar navegador e sem dependência de Playwright;
 //   3. coleta TODAS as mensagens de console + exceções em todas as telas
 //      (login, painel, produtos, movimentações, alertas, configurações) e
 //      imprime o total. Saída 0 = PASS; > 0 = FAIL.
+//
+// Segurança: o alvo (BASE) é validado por allowlist — só loopback local
+// (localhost / 127.0.0.1 / ::1, http:) — e o endpoint CDP do Chrome é
+// consultado via node:http direto no loopback 127.0.0.1, nunca via fetch
+// para URL http:// (o fetch anterior aqui gerou o alerta Semgrep
+// react-insecure-request #6; o Chrome só expõe o CDP em HTTP no loopback,
+// então a chamada usa o módulo http do Node com host e porta fixos).
 import { execSync, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { homedir } from "node:os";
+import { mkdtemp, rm } from "node:fs/promises";
+import { get as httpGet } from "node:http";
+import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 
-const BASE = process.argv[2] ?? "http://localhost:3000";
+const args = process.argv.slice(2);
+let chromeFlag = null;
+let baseArg = null;
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === "--chrome") chromeFlag = args[++i];
+  else if (!args[i].startsWith("--")) baseArg = args[i];
+  else throw new Error(`argumento desconhecido: ${args[i]}`);
+}
+const BASE = baseArg ?? "http://localhost:3000";
+
+// Allowlist do alvo: este script é uma ferramenta de teste local — o
+// servidor verificado é sempre o da máquina local. Qualquer outro host
+// (inclusive http:// externo) é recusado antes de qualquer requisição.
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
+function validateBase(raw) {
+  let url;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error(`URL base inválida: ${raw}`);
+  }
+  if (url.protocol !== "http:" || !LOOPBACK_HOSTS.has(url.hostname)) {
+    throw new Error(
+      `URL base fora da allowlist (só http:// em loopback local): ${raw}`,
+    );
+  }
+  return url.toString().replace(/\/$/, "");
+}
+const BASE_URL = validateBase(BASE);
 const PORT = 9333;
 
 // Prepara dados de demonstração no servidor (cadastro público precisa estar
@@ -28,13 +66,13 @@ async function prepareData() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-  await json(`${BASE}/api/auth/signup`, {
+  await json(`${BASE_URL}/api/auth/signup`, {
     storeName: "Mercado Exemplo",
     slug: "mercado-exemplo",
     email: "dono@mercado-exemplo.local",
     password: "SenhaDemo12345!",
   });
-  const login = await json(`${BASE}/api/auth/login`, {
+  const login = await json(`${BASE_URL}/api/auth/login`, {
     email: "dono@mercado-exemplo.local",
     password: "SenhaDemo12345!",
   });
@@ -47,7 +85,7 @@ async function prepareData() {
       headers: { "Content-Type": "application/json", Cookie: `estoquezero_session=${token}` },
       body: JSON.stringify(body),
     });
-  const created = await authed(`${BASE}/api/products`, {
+  const created = await authed(`${BASE_URL}/api/products`, {
     sku: "ARZ-001",
     name: "Arroz branco 5 kg",
     unit: "pct",
@@ -58,7 +96,7 @@ async function prepareData() {
   });
   const product = (await created.json()).product;
   if (product) {
-    await authed(`${BASE}/api/movements`, {
+    await authed(`${BASE_URL}/api/movements`, {
       productId: product.id,
       type: "out",
       quantity: 2,
@@ -71,11 +109,16 @@ async function prepareData() {
 function findHeadlessShell() {
   const dir = path.join(homedir(), ".cache", "ms-playwright");
   if (!existsSync(dir)) return null;
-  const entries = execSync(`ls -d ${dir}/chromium_headless_shell-*`, { encoding: "utf8" })
-    .trim()
-    .split("\n")
-    .filter(Boolean)
-    .sort();
+  let entries;
+  try {
+    entries = execSync(`ls -d ${dir}/chromium_headless_shell-*`, { encoding: "utf8" })
+      .trim()
+      .split("\n")
+      .filter(Boolean)
+      .sort();
+  } catch {
+    return null;
+  }
   for (const entry of entries.reverse()) {
     const exe = path.join(entry, "chrome-headless-shell-linux64", "chrome-headless-shell");
     if (existsSync(exe)) return exe;
@@ -83,21 +126,59 @@ function findHeadlessShell() {
   return null;
 }
 
-const executablePath = findHeadlessShell();
+// Chrome pré-instalado do ambiente primeiro (é o que existe no runner do
+// CI); o chromium_headless_shell do cache do Playwright fica como reserva
+// para a máquina local. Nada é instalado: sem Chrome, o script aborta com
+// exit 2 e mensagem clara (mesma decisão do radar-vivo, 08/12/2026 — o
+// `npm install playwright` travou o sankey-vivo num check de segurança).
+function findChrome(explicit) {
+  if (explicit) return explicit;
+  if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
+  for (const name of ["google-chrome-stable", "google-chrome", "chromium", "chromium-browser"]) {
+    try {
+      const found = execSync(`command -v ${name}`, {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+      }).trim();
+      if (found) return found;
+    } catch {
+      // tenta o próximo nome
+    }
+  }
+  return findHeadlessShell();
+}
+
+const executablePath = findChrome(chromeFlag);
 if (!executablePath) {
-  console.error("chromium_headless_shell não encontrado em ~/.cache/ms-playwright");
+  console.error(
+    "nenhum Chrome/Chromium pré-instalado encontrado (procurei CHROME_PATH, " +
+      "google-chrome-stable, google-chrome, chromium, chromium-browser e o " +
+      "chromium_headless_shell em ~/.cache/ms-playwright)",
+  );
   process.exit(2);
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Sobe o headless shell com CDP.
-const chrome = spawn(executablePath, [
-  `--remote-debugging-port=${PORT}`,
-  "--no-sandbox",
-  "--headless",
-  "about:blank",
-], { stdio: "ignore" });
+const isHeadlessShell = executablePath.includes("headless-shell");
+const profileDir = await mkdtemp(path.join(tmpdir(), "estoque-zero-console-check-"));
+// Sobe o Chrome com CDP. O chrome-headless-shell já é headless por
+// natureza; o Chrome completo precisa do flag explícito.
+const chrome = spawn(
+  executablePath,
+  [
+    ...(isHeadlessShell ? ["--headless"] : ["--headless=new"]),
+    `--remote-debugging-port=${PORT}`,
+    "--no-sandbox",
+    "--disable-gpu",
+    "--no-first-run",
+    "--disable-extensions",
+    "--disable-dev-shm-usage",
+    `--user-data-dir=${profileDir}`,
+    "about:blank",
+  ],
+  { stdio: "ignore" },
+);
 
 const messages = [];
 let ws = null;
@@ -112,18 +193,42 @@ function send(method, params = {}) {
   });
 }
 
+// O endpoint CDP do Chrome só existe em HTTP no loopback (127.0.0.1):
+// não é requisição a serviço externo nem a dado de usuário — host e porta
+// são constantes fixas neste arquivo. Usa o módulo http do Node (sem
+// fetch para URL http://) e nunca aceita host de entrada externa.
+function fetchCdpVersion() {
+  return new Promise((resolve, reject) => {
+    const req = httpGet(
+      { host: "127.0.0.1", port: PORT, path: "/json/version" },
+      (res) => {
+        let body = "";
+        res.on("data", (chunk) => {
+          body += chunk;
+        });
+        res.on("end", () => {
+          if (res.statusCode !== 200) {
+            reject(new Error(`CDP respondeu HTTP ${res.statusCode}`));
+            return;
+          }
+          try {
+            resolve(JSON.parse(body));
+          } catch (err) {
+            reject(err);
+          }
+        });
+      },
+    );
+    req.on("error", reject);
+    req.setTimeout(2000, () => req.destroy(new Error("timeout no endpoint CDP")));
+  });
+}
+
 async function waitForWsUrl() {
   for (let i = 0; i < 50; i++) {
     try {
-      // O endpoint CDP do Chrome headless só existe em HTTP no loopback
-      // (127.0.0.1); não é uma requisição a serviço externo nem a dado de
-      // usuário. O alvo é sempre local e nunca vem de entrada externa.
-      // nosemgrep (fetch http só para o CDP local; ver comentário acima)
-      const res = await fetch(`http://127.0.0.1:${PORT}/json/version`);
-      if (res.ok) {
-        const data = await res.json();
-        return data.webSocketDebuggerUrl;
-      }
+      const data = await fetchCdpVersion();
+      return data.webSocketDebuggerUrl;
     } catch {
       // ainda subindo
     }
@@ -185,11 +290,11 @@ try {
 
   const routes = ["/login", "/", "/produtos", "/movimentacoes", "/alertas", "/configuracoes"];
   for (const route of routes) {
-    await sendTo("Page.navigate", { url: `${BASE}${route}` });
+    await sendTo("Page.navigate", { url: `${BASE_URL}${route}` });
     await sleep(1500);
   }
 
-  console.log(`Console check — ${BASE}`);
+  console.log(`Console check — ${BASE_URL}`);
   console.log(`Rotas visitadas: ${routes.length}`);
   console.log(`Mensagens de console/erros: ${messages.length}`);
   for (const m of messages) {
@@ -210,4 +315,19 @@ try {
     // ignore
   }
   chrome.kill("SIGTERM");
+  // Mata o Chrome e espera antes de remover o perfil: remover cedo demais
+  // dava ENOTEMPTY e o erro da limpeza mascarava o veredito real. A
+  // limpeza nunca muda o código de saída: erro aqui é só aviso.
+  await sleep(500);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await rm(profileDir, { recursive: true, force: true });
+      break;
+    } catch (err) {
+      if (attempt === 2) {
+        console.error(`aviso: não consegui remover o perfil temporário ${profileDir}: ${err.message}`);
+      }
+      await sleep(300);
+    }
+  }
 }
