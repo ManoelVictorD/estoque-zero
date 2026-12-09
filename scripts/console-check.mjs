@@ -118,7 +118,7 @@ async function waitForWsUrl() {
       // O endpoint CDP do Chrome headless só existe em HTTP no loopback
       // (127.0.0.1); não é uma requisição a serviço externo nem a dado de
       // usuário. O alvo é sempre local e nunca vem de entrada externa.
-      // nosemgrep: typescript.react.security.react-insecure-request
+      // nosemgrep (fetch http só para o CDP local; ver comentário acima)
       const res = await fetch(`http://127.0.0.1:${PORT}/json/version`);
       if (res.ok) {
         const data = await res.json();
