@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/*
+ * Identidade visual própria do Estoque Zero (nunca o navy/teal/âmbar da
+ * Armadaine, nunca visual genérico):
+ * - laranja queimado #9A3412 (primária — brasa, urgência, prateleira)
+ * - pêssego #FDBA74 (secundária — calor, destaque)
+ * - fundo creme #FFF6EF (papel quente, respiro)
+ * - texto marrom escuro #2E1405 (tinta, contraste)
+ * Tipografia: serifada de display para os números e títulos (caráter de
+ * letreiro de mercado), sans limpa para o resto.
+ */
+@theme {
+  --color-brasa: #9a3412;
+  --color-brasa-deep: #7c2d12;
+  --color-brasa-soft: #ffedd5;
+  --color-pessego: #fdba74;
+  --color-pessego-soft: #fff7ed;
+  --color-creme: #fff6ef;
+  --color-creme-deep: #fdeeda;
+  --color-tinta: #2e1405;
+  --color-tinta-soft: #6b4423;
+  --color-alerta: #b45309;
+  --color-ok: #15803d;
+  --font-display: "Georgia", "Times New Roman", serif;
+}
+
+body {
+  background-color: #fff6ef;
+  color: #2e1405;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}

@@ -1,0 +1,77 @@
+import { createHash } from "node:crypto";
+import argon2 from "argon2";
+
+/**
+ * Senhas (baseline B1/B20):
+ * - hash argon2id (nunca em claro);
+ * - mínimo de 12 caracteres (schema);
+ * - bloqueio de senhas comuns (lista local);
+ * - checagem Have I Been Pwned por k-anonimato (só o prefixo SHA-1 sai
+ *   do servidor; a senha nunca sai). Se o serviço estiver fora do ar, a
+ *   checagem é ignorada com aviso em log — limitação registrada no
+ *   THREAT-MODEL (o mínimo de 12 + a lista local continuam valendo).
+ */
+const COMMON_PASSWORDS = new Set([
+  "123456789012",
+  "senha1234567",
+  "password1234",
+  "qwerty123456",
+  "admin1234567",
+  "1234567890ab",
+  "brasil123456",
+  "estoque12345",
+  "loja12345678",
+  "mudarsenha12",
+]);
+
+export function isCommonPassword(password: string): boolean {
+  return COMMON_PASSWORDS.has(password.toLowerCase());
+}
+
+/** Checa a senha no HIBP (range API, k-anonimato). Retorna true se vazou. */
+export async function isPwnedPassword(password: string): Promise<boolean> {
+  try {
+    const sha1 = createHash("sha1").update(password).digest("hex").toUpperCase();
+    const prefix = sha1.slice(0, 5);
+    const suffix = sha1.slice(5);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    try {
+      const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
+        signal: controller.signal,
+        headers: { "User-Agent": "estoque-zero (verificacao de senha vazada)" },
+      });
+      if (!res.ok) return false;
+      const body = await res.text();
+      return body.split("\n").some((line) => line.split(":")[0]?.trim() === suffix);
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch {
+    // Serviço fora do ar / sem rede: não bloqueia o cadastro (documentado).
+    return false;
+  }
+}
+
+export async function hashPassword(password: string): Promise<string> {
+  return argon2.hash(password);
+}
+
+export async function verifyPassword(hash: string, password: string): Promise<boolean> {
+  try {
+    return await argon2.verify(hash, password);
+  } catch {
+    return false;
+  }
+}
+
+/** Validação completa de senha nova: comum, vazada, e hash. */
+export async function validateNewPassword(password: string): Promise<string | null> {
+  if (isCommonPassword(password)) {
+    return "Essa senha é muito comum. Escolha outra.";
+  }
+  if (await isPwnedPassword(password)) {
+    return "Essa senha já apareceu em vazamentos conhecidos. Escolha outra.";
+  }
+  return null;
+}

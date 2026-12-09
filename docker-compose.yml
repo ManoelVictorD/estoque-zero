@@ -1,0 +1,44 @@
+services:
+  app:
+    build: .
+    # B3 — o app só escuta em 127.0.0.1; em produção, exponha via proxy
+    # reverso com TLS (Caddy/nginx) — nunca exponha o app direto.
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_ENV: production
+DATABASE_URL: <redacted>
+      PUBLIC_BASE_URL: http://localhost:3000
+      # Segredo do servidor (sessões). Gere um valor aleatório longo e
+      # guarde fora do código. Em produção é OBRIGATÓRIO.
+      # Exemplo: openssl rand -hex 32
+      SERVER_SECRET: ""
+      # Cadastro público de loja: desligado por padrão (fail-closed).
+      ALLOW_PUBLIC_SIGNUP: "false"
+      # WhatsApp: "log" (demo — só registra) ou "cloud" (Meta Cloud API).
+      WHATSAPP_PROVIDER: log
+      WHATSAPP_TOKEN: ""
+      WHATSAPP_PHONE_NUMBER_ID: ""
+      WHATSAPP_API_VERSION: "v20.0"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    # Imagem fixada por digest (postgres:16-alpine, digest do Docker Hub).
+    image: postgres:16-alpine@sha256:a0aa83bb6b608d6d3471e79745b6be0fd25f09d1ae6a2ad87bb4b0074816ffbf
+    environment:
+      POSTGRES_USER: estoquezero
+POSTGRES_PASSWORD: <redacted>
+      POSTGRES_DB: estoquezero
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U estoquezero -d estoquezero"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:

@@ -1,0 +1,33 @@
+# Dependências
+node_modules/
+web/node_modules/
+web/dist/
+
+# Build
+dist/
+*.tsbuildinfo
+
+# Ambiente e segredos — NUNCA commitar
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dados locais (demo / desenvolvimento)
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs e cobertura
+*.log
+coverage/
+.nyc_output/
+
+# SO / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
