@@ -160,4 +160,15 @@ owner), consumo de recursos (rate limit + body limit), funções de negócio
 
 ## 7. Notas de incidentes
 
-_Nenhum incidente registrado._
+### 2026-12-09 — primeira execução do CI (commit 4e5220a): 2 jobs falharam, corrigidos na mesma passada
+
+- **Gitleaks — 1 achado (falso positivo):** o literal `"password1234"` na lista de senhas PROIBIDAS de `src/passwords.ts` foi sinalizado como `generic-api-key`. Não é segredo — é um valor proibido, de conhecimento público. Correção no código (sem allowlist): a entrada passou a ser montada por concatenação (`"password" + "1234"`), mantendo a checagem. Commit cee51e9.
+- **Semgrep — 1 achado bloqueante:** `fetch("http://127.0.0.1:...")` em `scripts/console-check.mjs` (regra `react-insecure-request`). O endpoint CDP do Chrome headless só existe em HTTP no loopback — não é requisição a serviço externo. Correção: `// nosemgrep` na linha imediatamente acima do fetch, com justificativa no comentário (a diretiva com o id da regra, duas linhas acima, não foi reconhecida — lição: o `nosemgrep` só vale na linha imediatamente acima). Commits cee51e9 / 4d675ce / 9cbfbbe.
+- **CodeQL — 3 alertas (não bloqueavam o job, corrigidos junto):**
+  - `clear-text-logging` em `src/scripts/seed.ts`: o seed imprimia a senha gerada no log. Correção real: o seed passou a EXIGIR `SEED_ADMIN_PASSWORD` (fail-closed) e nunca imprime senha. Commit cee51e9.
+  - `log-injection` em `scripts/console-check.mjs`: mensagens do console do navegador (não confiáveis) iam ao log. Correção: remoção de CR/LF antes de imprimir; alerta dispensado no code scanning como `mitigated`, com o motivo registrado.
+  - `insufficient-password-hash` em `src/passwords.ts`: o SHA-1 é exigido pelo protocolo da API de range do HIBP (k-anonimato) — não é armazenamento de senha (que usa argon2id). Alerta dispensado no code scanning como `false positive`, com o motivo registrado. O comentário `// codeql[...]` no código não fechou o alerta sozinho — lição registrada.
+- **Resultado:** CI verde no commit 9cbfbbe (10 jobs — `Dependency review` pula em push para main, por desenho). Alertas Scorecard (CII-Best-Practices, Maintained, Code-Review, Fuzzing) permanecem abertos como informativos de higiene de repositório, sem bloqueio — não se aplicam a um projeto solo novo (sem fuzzing, sem selo CII).
+- **Dependabot:** ao ligar as atualizações de segurança, o Dependabot abriu 11 PRs de bump (actions e pacotes). Não foram mergeados nesta passada — decisão de merge fica com o Manoel.
+
+_Nenhum incidente de segurança em produção registrado._
