@@ -47,7 +47,7 @@ O app sobe com Postgres 16 (volume `pgdata`) em `127.0.0.1:3000`. Exponha por pr
 
 | Camada | Tecnologia |
 |---|---|
-| Back-end | Node 24.22.3 + Fastify 5 + TypeScript + Zod |
+| Back-end | Node 24.24.0 + Fastify 5 + TypeScript + Zod |
 | Banco | Postgres 16 (produção) / pg-mem (demo, mesmo SQL) |
 | Front-end | React 19 + Vite 6 + Tailwind 4 |
 | WhatsApp | Meta WhatsApp Cloud API (oficial) ou provedor `log` (demo) |

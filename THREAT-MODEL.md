@@ -73,7 +73,7 @@
 | A11 Logs sem dados sensíveis | PASSA | telefone mascarado; sem senha/token em log |
 | A12 CI verde no main | PASSA | verificado após o push (run do CI) |
 | A13 README + SECURITY.md | PASSA | ambos na raiz |
-| A14 Dependências atualizadas, nada EOL | PASSA | Node 24.22.3 pinado (A32); `npm outdated` sem EOL |
+| A14 Dependências atualizadas, nada EOL | PASSA | Node 24.24.0 pinado (A32); `npm outdated` sem EOL |
 | A15 Branch protection no main | PASSA | status checks do CI exigidos, sem exigir PR |
 | A16 Dependency review em PRs | PASSA | job `dependency-review` no CI |
 | A17 Actions fixadas por SHA | PASSA | todas as actions por SHA + `actions.lock` + verify no CI |
@@ -91,7 +91,7 @@
 | A29 PWA / service worker | N/A | não é PWA; não há service worker |
 | A30 Mapa OWASP | PASSA | seção 6 deste documento |
 | A31 Security Advisor + teste A/B | PASSA | sem Supabase (não se aplica o Advisor); teste A/B de isolamento em `tenant-isolation.test.ts` |
-| A32 Runtime com patch vigente | PASSA | Node ≥ 24.22.3 pinado (`engines`, CI, Dockerfile) |
+| A32 Runtime com patch vigente | PASSA | Node ≥ 24.24.0 pinado (`engines`, CI, Dockerfile) |
 | A33 Descompactação segura | N/A | o projeto não extrai arquivos |
 | A34 Texto não confiável no CI | PASSA | sem `pull_request_target`; `actions.lock` + verify; zizmor; `persist-credentials: false` |
 | A35 Contas de bot / GitHub Apps | N/A | nenhum bot/App com escrita no repo |
