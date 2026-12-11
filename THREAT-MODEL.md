@@ -172,3 +172,5 @@ owner), consumo de recursos (rate limit + body limit), funções de negócio
 - **Dependabot:** ao ligar as atualizações de segurança, o Dependabot abriu 11 PRs de bump (actions e pacotes). Não foram mergeados nesta passada — decisão de merge fica com o Manoel.
 
 _Nenhum incidente de segurança em produção registrado._
+
+- **Canary tokens (A49):** sem canary URL plantada nesta versão — a geração de token no canarytokens.org exige e-mail de alerta + desafio Turnstile, que dependem do Manoel (auditoria 11/12/2026); reavaliar quando ele informar o e-mail de alerta.
