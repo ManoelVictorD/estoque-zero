@@ -79,6 +79,7 @@ Cobertura de teste (o que é provado, não só afirmado):
 ## Segurança
 
 Resumo em [SECURITY.md](SECURITY.md); modelo de ameaça completo em [THREAT-MODEL.md](THREAT-MODEL.md); plano de incidente em [INCIDENT-RESPONSE.md](INCIDENT-RESPONSE.md); arquitetura em [docs/architecture.md](docs/architecture.md); WhatsApp em [docs/whatsapp.md](docs/whatsapp.md).
+- **Canary token (A49):** tripwire de detecção — http://canarytokens.com/articles/1zu7b250r8t08q2zm4n73aotk/submit.aspx — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 
 - Senha mínima de 12 caracteres, hash argon2id, bloqueio de senha comum e checagem de vazamento (Have I Been Pwned, k-anonimato — a senha nunca sai do servidor).
 - Sessão opaca de 8 h com inatividade de 1 h; troca de senha desloga as outras sessões.
