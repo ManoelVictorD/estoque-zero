@@ -1,0 +1,5 @@
+Contact: mailto:victorduarterabelo@gmail.com
+Contact: https://github.com/ManoelVictorD/estoque-zero/security/advisories/new
+Expires: 2027-12-31T00:00:00Z
+Preferred-Languages: pt-BR, en
+Policy: https://github.com/ManoelVictorD/estoque-zero/blob/main/SECURITY.md
