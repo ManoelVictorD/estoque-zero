@@ -19,7 +19,7 @@ import {
   getSessionUser,
   readSessionToken,
 } from "../auth.js";
-import { hashPassword, validateNewPassword, verifyPassword } from "../passwords.js";
+import { hashPassword, validateNewPassword, verifyDummyPassword, verifyPassword } from "../passwords.js";
 import type { RateLimiter } from "../rateLimit.js";
 import { rateLimitHook } from "../rateLimit.js";
 
@@ -39,8 +39,15 @@ type Deps = { db: Db; rateLimiter: RateLimiter };
 export async function authRoutes(app: FastifyInstance, deps: Deps): Promise<void> {
   const { db, rateLimiter } = deps;
 
-  const loginLimitKey = (ip: string, email: string | undefined): string =>
-    `login:${ip}:${email ? email.trim().toLowerCase() : "unknown"}`;
+  // Chave do rate limit: e-mail vem do body ANTES da validação zod —
+  // tipo e tamanho são conferidos aqui e o valor entra hasheado e
+  // truncado (auditoria 13/12: chave gigante/não-string quebrava ou
+  // inchava o Map do RateLimiter).
+  const loginLimitKey = (ip: string, email: unknown): string => {
+    const normalized =
+      typeof email === "string" && email.length <= 254 ? email.trim().toLowerCase() : "unknown";
+    return `login:${ip}:${normalized}`;
+  };
 
   app.post(
     "/api/auth/login",
@@ -50,7 +57,7 @@ export async function authRoutes(app: FastifyInstance, deps: Deps): Promise<void
         (req) =>
           loginLimitKey(
             req.ip ?? "unknown",
-            (req.body as { email?: unknown } | undefined)?.email as string | undefined,
+            (req.body as { email?: unknown } | undefined)?.email,
           ),
         config.loginMaxAttempts,
         config.loginWindowMs,
@@ -65,7 +72,12 @@ export async function authRoutes(app: FastifyInstance, deps: Deps): Promise<void
       const { email, password } = parsed.data;
       const limitKey = loginLimitKey(req.ip ?? "unknown", email);
       const user = await getUserByEmail(db.client, email);
-      const passwordOk = user ? await verifyPassword(user.password_hash, password) : false;
+      // Timing (auditoria 13/12): usuário inexistente verifica contra um
+      // hash dummy com o mesmo custo argon2 — sem isso, o tempo de
+      // resposta revelava se o e-mail existe, apesar do erro genérico.
+      const passwordOk = user
+        ? await verifyPassword(user.password_hash, password)
+        : await verifyDummyPassword(password);
       if (!user || !passwordOk) {
         return reply.code(401).send({ error: "E-mail ou senha inválidos." });
       }

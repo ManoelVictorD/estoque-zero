@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import argon2 from "argon2";
 
 /**
@@ -82,4 +82,17 @@ export async function validateNewPassword(password: string): Promise<string | nu
     return "Essa senha já apareceu em vazamentos conhecidos. Escolha outra.";
   }
   return null;
+}
+
+let dummyHashPromise: Promise<string> | null = null;
+
+/**
+ * Verificação dummy com o mesmo custo do argon2 real (auditoria 13/12):
+ * usada no login quando o e-mail não existe, para o tempo de resposta
+ * não revelar existência de conta. Sempre retorna false.
+ */
+export async function verifyDummyPassword(password: string): Promise<boolean> {
+  dummyHashPromise ??= hashPassword(randomBytes(32).toString("hex"));
+  await verifyPassword(await dummyHashPromise, password);
+  return false;
 }

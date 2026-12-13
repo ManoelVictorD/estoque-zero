@@ -9,9 +9,29 @@ import type { FastifyReply, FastifyRequest } from "fastify";
  */
 export class RateLimiter {
   private hits = new Map<string, number[]>();
+  private lastSweep = 0;
+  /** Teto de chaves retidas (auditoria 13/12): sem evicção, chaves únicas
+   * (ex.: e-mails forjados no login) cresciam a memória sem limite. */
+  private static readonly MAX_KEYS = 10_000;
+
+  /** Remove chaves cuja janela já expirou por completo (varredura no
+   * máximo 1×/min) e, se ainda acima do teto, descarta as mais antigas. */
+  private sweep(now: number, windowMs: number): void {
+    if (now - this.lastSweep < 60_000 && this.hits.size <= RateLimiter.MAX_KEYS) return;
+    this.lastSweep = now;
+    for (const [k, list] of this.hits) {
+      if (list.every((t) => now - t >= windowMs)) this.hits.delete(k);
+    }
+    while (this.hits.size > RateLimiter.MAX_KEYS) {
+      const oldest = this.hits.keys().next().value;
+      if (oldest === undefined) break;
+      this.hits.delete(oldest);
+    }
+  }
 
   check(key: string, limit: number, windowMs: number): { allowed: boolean; retryAfterSeconds: number } {
     const now = Date.now();
+    this.sweep(now, windowMs);
     const list = (this.hits.get(key) ?? []).filter((t) => now - t < windowMs);
     if (list.length >= limit) {
       const oldest = list[0] ?? now;
@@ -73,6 +93,17 @@ export class ChallengeStore {
   private challenges = new Map<string, { answer: number; expiresAt: number }>();
 
   issue(): { id: string; question: string } {
+    // Evicção (auditoria 13/12): desafios expirados nunca eram removidos
+    // se ninguém tentasse verificar — crescimento sem limite do Map.
+    const now = Date.now();
+    for (const [k, v] of this.challenges) {
+      if (now > v.expiresAt) this.challenges.delete(k);
+    }
+    while (this.challenges.size >= 10_000) {
+      const oldest = this.challenges.keys().next().value;
+      if (oldest === undefined) break;
+      this.challenges.delete(oldest);
+    }
     const a = 2 + Math.floor(Math.random() * 8);
     const b = 2 + Math.floor(Math.random() * 8);
     const id = randomBytes(16).toString("hex");
