@@ -173,4 +173,4 @@ owner), consumo de recursos (rate limit + body limit), funções de negócio
 
 _Nenhum incidente de segurança em produção registrado._
 
-- **Canary token (A49):** PLANTADA 11/12 — URL: http://canarytokens.com/articles/1zu7b250r8t08q2zm4n73aotk/submit.aspx, alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial). Se ela for acessada, alguém está bisbilhotando o repositório.
+- **Canary token (A49):** PLANTADA 11/12 — URL: https://canarytokens.com/articles/1zu7b250r8t08q2zm4n73aotk/submit.aspx alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial). Se ela for acessada, alguém está bisbilhotando o repositório.
