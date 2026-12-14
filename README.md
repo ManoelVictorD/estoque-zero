@@ -113,3 +113,6 @@ TOTP para o dono · CAPTCHA no login · templates aprovados da Cloud API · conv
 ## Licença
 
 MIT — veja [LICENSE](LICENSE).
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).
