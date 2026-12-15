@@ -18,7 +18,7 @@
 // react-insecure-request #6; o Chrome só expõe o CDP em HTTP no loopback,
 // então a chamada usa o módulo http do Node com host e porta fixos).
 import { execSync, spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { get as httpGet } from "node:http";
 import { homedir, tmpdir } from "node:os";
@@ -53,7 +53,6 @@ function validateBase(raw) {
   return url.toString().replace(/\/$/, "");
 }
 const BASE_URL = validateBase(BASE);
-const PORT = 9333;
 
 // Prepara dados de demonstração no servidor (cadastro público precisa estar
 // ligado no servidor de teste — ALLOW_PUBLIC_SIGNUP=true): cria a loja,
@@ -161,24 +160,81 @@ if (!executablePath) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const isHeadlessShell = executablePath.includes("headless-shell");
-const profileDir = await mkdtemp(path.join(tmpdir(), "estoque-zero-console-check-"));
-// Sobe o Chrome com CDP. O chrome-headless-shell já é headless por
-// natureza; o Chrome completo precisa do flag explícito.
-const chrome = spawn(
-  executablePath,
-  [
-    ...(isHeadlessShell ? ["--headless"] : ["--headless=new"]),
-    `--remote-debugging-port=${PORT}`,
-    "--no-sandbox",
-    "--disable-gpu",
-    "--no-first-run",
-    "--disable-extensions",
-    "--disable-dev-shm-usage",
-    `--user-data-dir=${profileDir}`,
-    "about:blank",
-  ],
-  { stdio: "ignore" },
-);
+
+// Sobe o Chrome com CDP e espera responder de verdade. Fechamento
+// auditoria 15/12/2026: no runner o CDP não respondeu em ~10s com porta
+// fixa e stderr descartado (falha cega — o servidor tinha subido; quem
+// não respondeu foi o navegador). Agora, como no ir-duas-rendas: flags
+// de container/runner, porta efêmera lida de DevToolsActivePort (sem
+// colisão), stderr capturado para diagnóstico, espera de até 60s por
+// tentativa e até 3 tentativas com perfil limpo — sem degradar o check.
+async function launchChrome(attempt) {
+  const dir = await mkdtemp(path.join(tmpdir(), "estoque-zero-console-check-"));
+  const headlessFlag = isHeadlessShell
+    ? "--headless"
+    : attempt === 2
+      ? "--headless"
+      : "--headless=new";
+  const proc = spawn(
+    executablePath,
+    [
+      headlessFlag,
+      "--no-sandbox",
+      "--disable-setuid-sandbox",
+      "--disable-dev-shm-usage",
+      "--disable-gpu",
+      "--disable-software-rasterizer",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-extensions",
+      "--disable-background-networking",
+      "--disable-sync",
+      "--mute-audio",
+      "--remote-debugging-address=127.0.0.1",
+      "--remote-debugging-port=0",
+      `--user-data-dir=${dir}`,
+      "about:blank",
+    ],
+    { stdio: ["ignore", "pipe", "pipe"] },
+  );
+  let stderrTail = "";
+  proc.stderr.on("data", (chunk) => {
+    stderrTail = (stderrTail + chunk.toString()).slice(-4000);
+  });
+  proc.stdout.on("data", () => {});
+  let exitInfo = null;
+  proc.on("error", (err) => {
+    exitInfo = `erro ao executar: ${err.message}`;
+  });
+  proc.on("exit", (code, signal) => {
+    exitInfo = `saiu com código ${code} sinal ${signal}`;
+  });
+
+  const deadline = Date.now() + 60_000;
+  while (Date.now() < deadline) {
+    if (exitInfo) break;
+    try {
+      const portFile = readFileSync(path.join(dir, "DevToolsActivePort"), "utf8");
+      const port = Number.parseInt(portFile.split("\n")[0], 10);
+      if (port > 0) {
+        const version = await fetchCdpVersion(port);
+        if (version.webSocketDebuggerUrl) {
+          return { proc, dir, wsUrl: version.webSocketDebuggerUrl };
+        }
+      }
+    } catch {
+      // ainda subindo (arquivo de porta ausente ou CDP sem responder)
+    }
+    await sleep(250);
+  }
+  proc.kill("SIGKILL");
+  await rm(dir, { recursive: true, force: true }).catch(() => {});
+  throw new Error(
+    `tentativa ${attempt}: Chromium não respondeu no CDP` +
+      (exitInfo ? ` (${exitInfo})` : " em 60s") +
+      (stderrTail.trim() ? `\nstderr do Chromium:\n${stderrTail.trim()}` : ""),
+  );
+}
 
 const messages = [];
 let ws = null;
@@ -194,13 +250,13 @@ function send(method, params = {}) {
 }
 
 // O endpoint CDP do Chrome só existe em HTTP no loopback (127.0.0.1):
-// não é requisição a serviço externo nem a dado de usuário — host e porta
-// são constantes fixas neste arquivo. Usa o módulo http do Node (sem
-// fetch para URL http://) e nunca aceita host de entrada externa.
-function fetchCdpVersion() {
+// não é requisição a serviço externo nem a dado de usuário — host fixo
+// neste arquivo e porta efêmera do próprio navegador lançado acima.
+// Usa o módulo http do Node (sem fetch para URL http://).
+function fetchCdpVersion(port) {
   return new Promise((resolve, reject) => {
     const req = httpGet(
-      { host: "127.0.0.1", port: PORT, path: "/json/version" },
+      { host: "127.0.0.1", port, path: "/json/version" },
       (res) => {
         let body = "";
         res.on("data", (chunk) => {
@@ -224,22 +280,24 @@ function fetchCdpVersion() {
   });
 }
 
-async function waitForWsUrl() {
-  for (let i = 0; i < 50; i++) {
-    try {
-      const data = await fetchCdpVersion();
-      return data.webSocketDebuggerUrl;
-    } catch {
-      // ainda subindo
-    }
-    await sleep(200);
+let launched = null;
+let lastLaunchError = null;
+for (let attempt = 1; attempt <= 3 && !launched; attempt++) {
+  try {
+    launched = await launchChrome(attempt);
+  } catch (err) {
+    lastLaunchError = err;
+    console.error(err.message);
+    if (attempt < 3) await sleep(1000 * attempt);
   }
-  throw new Error("CDP não respondeu.");
 }
+if (!launched) throw lastLaunchError ?? new Error("CDP não respondeu.");
+const chrome = launched.proc;
+const profileDir = launched.dir;
 
 try {
   const sessionToken = await prepareData();
-  const wsUrl = await waitForWsUrl();
+  const wsUrl = launched.wsUrl;
   ws = new WebSocket(wsUrl);
   await new Promise((resolve, reject) => {
     ws.onopen = resolve;
