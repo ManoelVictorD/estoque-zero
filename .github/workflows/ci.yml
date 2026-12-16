@@ -27,6 +27,8 @@ jobs:
         with:
           node-version: 24.24.0
           cache: npm
+      - name: Performance budget (A86/F65)
+        run: node scripts/performance-budget.mjs
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
