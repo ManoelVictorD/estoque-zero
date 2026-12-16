@@ -48,3 +48,23 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Firmware/HIL | N/A | sem firmware/hardware |
 
 GAPs abertos nesta data: Pentest, Mutação, Snapshot, Dispositivo, Responsivo, i18n.
+
+
+## Elevação onda 4 — piso A81–A90 (baseline v2.28, regra 46, 16/12/2026)
+
+Ferramenta real com comando que reprova, não menção. Ratchet medido:
+threshold no valor atual ou acima; meta de subida registrada (coverage
+linhas/funções ≥90, branches ≥85; mutação high=90), próxima subida na
+passada seguinte sem descer o já alcançado.
+
+| Camada | Ferramenta real + comando |
+|---|---|
+| Coverage threshold (A82) | vitest coverage-v8 thresholds 62/50/66/67 (medido 66.66/55.01/70.49/71.15); roda no CI de push |
+| Mutação (A83) | Stryker src/rateLimit.ts (vitest runner); break em stryker.conf.json / scripts/check_mutation.py; workflow agendado `elevacao.yml` |
+| Axe/a11y (A84) | PAUSA DE DESIGN (10:26, 16/12/2026): aguardando — medição local feita, nenhuma mudança de interface aplicada nesta passada |
+| Regressão visual (A85) | PAUSA DE DESIGN: aguardando — baseline não versionada nesta passada |
+| Performance (A86) | PAUSA DE DESIGN: budget de interface aguardando; medição local registrada no relatório da onda 4 |
+| Frescor (A87) | frescor N/A: seed é demo, dados reais no Postgres (premissa travada em teste) |
+| innerHTML (A88) | zero atribuições em src (DOM/textContent ou framework) |
+| Monolito UI (A89) | nenhum arquivo de UI >800 linhas (conferido na onda 4) |
+| Snapshot local (A90) | trabalho a partir de clone com `.git` no HEAD remoto confirmado via API; push com parent = HEAD da hora |

@@ -31,3 +31,9 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+reports/
+mutants/
+.stryker-tmp/
+.coverage
+.ruff_cache/
+.hypothesis/
