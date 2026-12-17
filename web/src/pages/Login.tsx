@@ -70,6 +70,17 @@ export function Login() {
               {loading ? "Entrando…" : "Entrar no painel"}
             </button>
           </form>
+          <div aria-hidden="true" className="mt-6 space-y-2 border-t border-dashed border-pessego pt-4 text-sm">
+            <p className="font-bold text-tinta">Como o alerta chega</p>
+            <p className="rounded-xl bg-creme px-3 py-2 text-tinta-soft">
+              <strong className="text-brasa">Estoque mínimo:</strong> Café torrado 500g — restam 3 un.
+              (mínimo 10). Reponha antes da próxima venda.
+            </p>
+            <p className="rounded-xl bg-creme px-3 py-2 text-tinta-soft">
+              <strong className="text-brasa">WhatsApp da loja:</strong> aviso no ato da baixa,
+              sem esperar o fechamento do dia.
+            </p>
+          </div>
           <p className="mt-4 text-xs text-tinta-soft">
             Demonstração: rode <code>npm run seed</code> para criar a loja de exemplo
             (usuário e senha impressos no log). Em produção, o cadastro público fica

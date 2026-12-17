@@ -20,7 +20,7 @@ function Shell() {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p className="text-tinta-soft">Carregando…</p>
+        <p role="status" aria-busy="true" className="text-tinta-soft">Carregando…</p>
       </div>
     );
   }

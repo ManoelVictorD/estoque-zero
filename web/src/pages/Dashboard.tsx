@@ -12,7 +12,7 @@ export function Dashboard() {
   }, []);
 
   if (error) return <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 font-semibold text-red-800">{error}</p>;
-  if (!data) return <p className="text-tinta-soft">Carregando o painel…</p>;
+  if (!data) return <p role="status" aria-busy="true" className="text-tinta-soft">Carregando o painel…</p>;
 
   const { stats, lowStock, outOfStock, recentMovements, perDay } = data;
   const maxDay = Math.max(1, ...perDay.map((d) => Math.max(d.entradas, d.saidas)));

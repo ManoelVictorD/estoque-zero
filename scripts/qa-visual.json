@@ -1,0 +1,8 @@
+{
+  "serve": "web/dist",
+  "base": "/",
+  "tools": ".",
+  "maxDiff": 0.08,
+  "mock": "estoque-zero",
+  "estados": "estoque-zero"
+}

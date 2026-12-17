@@ -37,3 +37,4 @@ mutants/
 .coverage
 .ruff_cache/
 .hypothesis/
+visual-actual/
