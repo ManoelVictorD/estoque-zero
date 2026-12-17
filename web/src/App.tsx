@@ -14,7 +14,7 @@ function Shell() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.me().then(setMe).catch(() => setMe(null)).finally(() => setLoading(false));
+    api.me().then((m) => setMe(m.user ? m : null)).catch(() => setMe(null)).finally(() => setLoading(false));
   }, []);
 
   if (loading) {

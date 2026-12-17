@@ -40,7 +40,7 @@ export function Layout({ me, children }: { me: Me; children: ReactNode }) {
           <div className="flex items-center gap-2 border-l border-pessego pl-3">
             <span className="text-sm">
               <span className="block font-bold leading-tight">{me.tenant?.name ?? "Loja"}</span>
-              <span className="block text-xs text-tinta-soft">{me.user.email}</span>
+              <span className="block text-xs text-tinta-soft">{me.user?.email}</span>
             </span>
             <button
               className="rounded-full border border-brasa px-3 py-1 text-sm font-semibold text-brasa hover:bg-brasa-soft"

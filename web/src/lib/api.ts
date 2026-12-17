@@ -1,5 +1,5 @@
 export type Me = {
-  user: { id: string; email: string; role: "owner" | "operator" };
+  user: { id: string; email: string; role: "owner" | "operator" } | null;
   tenant: {
     id: string;
     name: string;
@@ -77,7 +77,12 @@ async function req<T>(url: string, init?: RequestInit): Promise<T> {
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error((body as { error?: string }).error ?? `Erro ${res.status}`);
+    throw new Error(
+      (body as { error?: string }).error ??
+        (res.status === 401
+          ? "E-mail ou senha incorretos."
+          : "Não foi possível concluir agora. Tente de novo em instantes."),
+    );
   }
   return body as T;
 }

@@ -34,3 +34,10 @@ body {
 .font-display {
   font-family: var(--font-display);
 }
+
+/* Foco visível de teclado (AUD-04, 17/12/2026): nunca depender só da
+   borda do campo; anel na cor da brasa em todo elemento interativo. */
+:focus-visible {
+  outline: 3px solid #9a3412;
+  outline-offset: 2px;
+}

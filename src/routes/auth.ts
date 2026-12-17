@@ -173,7 +173,9 @@ export async function authRoutes(app: FastifyInstance, deps: Deps): Promise<void
 
   app.get("/api/auth/me", async (req, reply) => {
     const session = await getSessionUser(db.client, readSessionToken(req));
-    if (!session) return reply.code(401).send({ error: "Não autenticado." });
+    // Sonda de sessão (AUD-05, 17/12/2026): sem sessão é estado normal
+    // da tela de login, não erro — 401 sujava o console a cada abertura.
+    if (!session) return { user: null, tenant: null };
     const tenant = await db.client.query(`SELECT id, name, slug, whatsapp_number, alerts_enabled FROM tenants WHERE id = $1`, [session.tenantId]);
     return {
       user: { id: session.userId, email: session.email, role: session.role },

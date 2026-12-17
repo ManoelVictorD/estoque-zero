@@ -77,7 +77,10 @@ describe("autenticação", () => {
       url: "/api/auth/me",
       headers: { cookie },
     });
-    expect(me.statusCode).toBe(401);
+    // Sonda de sessão sem login: 200 com user null (AUD-05, 17/12/2026) —
+    // 401 sujava o console da tela de login a cada abertura.
+    expect(me.statusCode).toBe(200);
+    expect(me.json()).toEqual({ user: null, tenant: null });
   });
 });
 

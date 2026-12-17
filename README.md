@@ -70,7 +70,7 @@ npm run console-check   # CDP headless (chromium_headless_shell): console do nav
 
 Cobertura de teste (o que é provado, não só afirmado):
 
-- **Autenticação:** login errado → 401 genérico; sem sessão → 401; logout invalida; cadastro público desligado por padrão.
+- **Autenticação:** login errado → 401 genérico; sonda de sessão sem login → 200 com `user: null` (console limpo); logout invalida; cadastro público desligado por padrão.
 - **Estoque:** entrada soma, saída subtrai, saída maior que o saldo → 409 e o saldo não muda; quantidade inválida → 400; produto com movimentação não pode ser excluído.
 - **Alertas:** saída que cruza o mínimo cria alerta + enfileira notificação; segunda saída não duplica; dispatcher envia e marca como notificado; reposição resolve o alerta; produto criado já abaixo do mínimo nasce com alerta.
 - **Isolamento multi-tenant (A/B):** loja A não lê, não move, não altera e não exclui nada da loja B; `tenant_id` no body é ignorado; dashboard não mistura dados.

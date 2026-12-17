@@ -27,7 +27,7 @@ export function Login() {
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-md">
         <div className="rounded-3xl border-2 border-brasa bg-white p-8 shadow-lg">
-          <p className="font-display text-4xl font-bold text-brasa">Estoque Zero</p>
+          <h1 className="font-display text-4xl font-bold text-brasa">Estoque Zero</h1>
           <p className="mt-2 text-tinta-soft">
             A loja descobre a falta de estoque <strong className="text-tinta">na hora da venda</strong> —
             não na hora da venda perdida.
