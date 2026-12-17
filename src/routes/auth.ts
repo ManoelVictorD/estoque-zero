@@ -171,7 +171,7 @@ export async function authRoutes(app: FastifyInstance, deps: Deps): Promise<void
     return { ok: true };
   });
 
-  app.get("/api/auth/me", async (req, reply) => {
+  app.get("/api/auth/me", async (req) => {
     const session = await getSessionUser(db.client, readSessionToken(req));
     // Sonda de sessão (AUD-05, 17/12/2026): sem sessão é estado normal
     // da tela de login, não erro — 401 sujava o console a cada abertura.
