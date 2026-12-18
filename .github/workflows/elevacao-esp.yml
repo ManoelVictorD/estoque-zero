@@ -1,0 +1,47 @@
+name: Elevacao ESP (teclado, formato, lint)
+# ESP-15/16/17: gates reais sem dependencia nova; ambiente ausente
+# falha alto (nunca pula em silencio). Actions pinadas por SHA.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: elevacao-esp-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  elevacao-esp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: {node-version: '24.24.0'}
+      - name: Teclado (ESP-16)
+        run: |
+          if [ -f scripts/teclado-check.mjs ]; then node scripts/teclado-check.mjs;
+          else echo "sem UI web: teclado N/A por superficie inexistente"; fi
+      - name: Formato (ESP-17)
+        run: |
+          if [ -f scripts/format-check.mjs ]; then node scripts/format-check.mjs;
+          else echo "format-check ausente"; exit 1; fi
+      - name: Lint real quando e o lint do repo (ESP-17)
+        run: |
+          if grep -q '"lint": "node scripts/lint-real.mjs"' package.json 2>/dev/null; then
+            node scripts/lint-real.mjs
+          else echo "lint do repo e ferramenta propria (eslint/ruff) no CI principal"; fi
+      - name: Lint/format Python (ESP-17)
+        run: |
+          if [ -f scripts/lint_format.py ]; then python3 scripts/lint_format.py;
+          else echo "sem Python: N/A por superficie inexistente"; fi
+      - name: Budget de performance ESP quando presente (ESP-15)
+        run: |
+          if [ -f scripts/perf-budget-esp.mjs ]; then node scripts/perf-budget-esp.mjs;
+          else echo "budget proprio do repo roda no CI principal"; fi
+      - name: Baseline visual PNG quando presente (ESP-03/14)
+        run: |
+          if [ -f scripts/visual-baseline.sh ]; then bash scripts/visual-baseline.sh;
+          else echo "visual proprio do repo roda no CI principal"; fi

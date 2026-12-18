@@ -15,8 +15,8 @@
   },
   "thresholds": {
     "high": 90,
-    "low": 50,
-    "break": 50
+    "low": 75,
+    "break": 75
   },
   "timeoutMS": 60000,
   "concurrency": 1,

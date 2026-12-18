@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 # A23 — permissões mínimas do CI. O Scorecard exige o top-level só-leitura
 # (ele recusa publicar quando security-events: write está no global);
@@ -29,7 +32,7 @@ jobs:
           cache: npm
       - name: Performance budget (A86/F65)
         run: node scripts/performance-budget.mjs
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:coverage
@@ -50,7 +53,7 @@ jobs:
         with:
           node-version: 24.24.0
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm audit --audit-level=high
       - run: npm --prefix web ci
       - run: npm --prefix web audit --audit-level=high
@@ -238,7 +241,7 @@ jobs:
         with:
           node-version: 24.24.0
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm --prefix web ci
       - run: npm run build
       - run: npm --prefix web run build
@@ -302,7 +305,7 @@ jobs:
         with:
           node-version: 24.24.0
           cache: npm
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm --prefix web ci --no-audit --no-fund
       - run: npm --prefix web run build
       - name: Confirmar Chrome pré-instalado no runner
