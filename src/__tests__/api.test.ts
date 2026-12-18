@@ -11,6 +11,18 @@ afterAll(async () => {
   await teardownTestApp(ctx);
 });
 
+describe("CSP por header (ESP-04 18/12)", () => {
+  it("script-src só 'self', sem unsafe-inline/eval; frame-ancestors 'none'", async () => {
+    const res = await ctx.app.inject({ method: "GET", url: "/api/dashboard" });
+    const csp = String(res.headers["content-security-policy"] ?? "");
+    const scriptSrc = csp.split(";").map((d) => d.trim()).find((d) => d.startsWith("script-src")) ?? "";
+    expect(scriptSrc).toBe("script-src 'self'");
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("frame-ancestors 'none'");
+  });
+});
+
 describe("autenticação", () => {
   it("login com senha errada retorna 401 genérico (não revela se o e-mail existe)", async () => {
     const res = await ctx.app.inject({
