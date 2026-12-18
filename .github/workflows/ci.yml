@@ -258,7 +258,9 @@ jobs:
       # o front é servido pelo próprio servidor na raiz).
       - name: Console silencioso (A39)
         run: |
-          ALLOW_PUBLIC_SIGNUP=true node dist/index.js > /tmp/estoque-zero-server.log 2>&1 &
+          # NODE_ENV=development explícito: sem ele o padrão é production
+          # (fail-closed ESP-11) e o servidor demo exigiria SERVER_SECRET.
+          NODE_ENV=development ALLOW_PUBLIC_SIGNUP=true node dist/index.js > /tmp/estoque-zero-server.log 2>&1 &
           SERVER_PID=$!
           trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do
