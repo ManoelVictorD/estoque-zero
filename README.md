@@ -86,6 +86,7 @@ Resumo em [SECURITY.md](SECURITY.md); modelo de ameaça completo em [THREAT-MODE
 - Rate limit: login 5 tentativas / 15 min por IP+conta; API 120/min por IP (429 + `Retry-After`); corpo de 64 KB; timeout de 30 s.
 - CSP restritiva por header (sem `unsafe-inline` em scripts), HSTS, nosniff, Permissions-Policy, `frame-ancestors 'none'` por header — nunca em `<meta>` (regra 24: console silencioso, verificado de verdade com CDP headless — `scripts/console-check.mjs`).
 - Erro genérico sem vazar stack trace, caminho interno ou SQL.
+- `NODE_ENV` é allowlist fail-closed (apelidos de produção como `prod`/`prd` contam como produção, valor desconhecido não sobe, sem `NODE_ENV` o padrão é produção e `npm run dev` fixa `development`); fora de development explícito, `SERVER_SECRET` (>= 16 caracteres, vazio não passa) é obrigatório e o segredo público dev-only nunca é usado.
 - Segredos só em variável de ambiente (`SERVER_SECRET`, `DATABASE_URL`, `WHATSAPP_TOKEN`); rotação: gere um novo valor, reinicie o serviço — a troca de `SERVER_SECRET` invalida todas as sessões.
 
 ## Limites honestos (o que a v1 NÃO faz)

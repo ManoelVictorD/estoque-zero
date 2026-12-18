@@ -38,7 +38,7 @@
     "build": "tsc -p tsconfig.json",
     "build:web": "npm --prefix web ci && npm --prefix web run build",
     "console-check": "node scripts/console-check.mjs",
-    "dev": "tsx watch src/index.ts",
+    "dev": "NODE_ENV=development tsx watch src/index.ts",
     "dev:web": "npm --prefix web run dev",
     "hash-password": "tsx src/scripts/hash-password.ts",
     "lint": "eslint src",
