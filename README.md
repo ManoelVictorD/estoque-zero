@@ -4,6 +4,10 @@
 
 O dono da loja pequena controla o estoque na cabeça, no caderno ou na planilha. Quando percebe o problema, a venda já foi perdida — e cada compra duplicada é capital parado. O **Estoque Zero** resolve isso: controle de estoque multi-loja com **alerta de mínimo no WhatsApp**. Quando um produto chega ao mínimo, o dono recebe o aviso na hora — antes de perder a venda.
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](tests/visual-baselines/desktop.png)
+
 ## Para quem
 
 Dono de loja pequena (mercado, papelaria, loja de bairro, MEI). O público foi validado pelas 6 perguntas da seção 8 de `conhecimento-engenharia.md` (ver `analise-mercado-projetos-github-2026-12-07.md`, §3.5): quem paga é o dono da loja; usa hoje cabeça, caderno ou planilha; descobre buscando "controle de estoque grátis MEI"; o menor entregável que prova o valor é o estoque multi-tenant com alerta de mínimo no WhatsApp.
