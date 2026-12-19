@@ -51,16 +51,22 @@ describe("fronteiras do rate limiter", () => {
   it("hook responde 429 com Retry-After só quando excede", async () => {
     const rl = new RateLimiter();
     const hook = rateLimitHook(rl, () => "ip:x", 1, 60_000, "devagar");
-    const mk = () => {
-      const r: any = { headers: {}, codeV: 0, body: null,
+    interface FakeReply {
+      headers: Record<string, string>; codeV: number; body: unknown;
+      header(k: string, v: string): FakeReply;
+      code(c: number): FakeReply;
+      send(b: unknown): FakeReply;
+    }
+    const mk = (): FakeReply => {
+      const r: FakeReply = { headers: {}, codeV: 0, body: null,
         header(k: string, v: string) { r.headers[k] = v; return r; },
         code(c: number) { r.codeV = c; return r; },
         send(b: unknown) { r.body = b; return r; } };
       return r;
     };
-    const r1 = mk(); await hook({} as any, r1);
+    const r1 = mk(); await hook({} as never, r1 as never);
     expect(r1.codeV).toBe(0);
-    const r2 = mk(); await hook({} as any, r2);
+    const r2 = mk(); await hook({} as never, r2 as never);
     expect(r2.codeV).toBe(429);
     expect(r2.headers["Retry-After"]).toBeDefined();
     expect(r2.body).toEqual({ error: "devagar" });
