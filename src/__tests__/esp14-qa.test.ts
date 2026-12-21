@@ -49,7 +49,7 @@ function rng(semente: number) {
 
 describe("ESP-14 snapshot estrutural", () => {
   it("estrutura da pagina igual ao snapshot versionado", () => {
-    const snap = JSON.parse(ler(CFG.snapshotFile));
+    const snap = JSON.parse(ler(CFG.snapshotFile ?? ""));
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]).sort();
     const titulos = [...html.matchAll(/<h([1-6])[^>]*>([^<]*)</g)]
       .map((m) => `h${m[1]}:${m[2].trim()}`);
