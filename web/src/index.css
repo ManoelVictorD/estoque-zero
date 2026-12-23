@@ -41,3 +41,32 @@ body {
   outline: 3px solid #9a3412;
   outline-offset: 2px;
 }
+
+/* Cores forcadas do sistema (ESP-16): a paleta brasa e creme sai e
+   entram Canvas, CanvasText, ButtonFace, ButtonText, LinkText e
+   Highlight. Neste painel o estado mora nos selos de situacao do
+   produto, no filtro ativo, no alerta de minimo e nas mensagens de
+   erro e de sucesso; cada um ganha borda propria alem do texto, para
+   nunca depender so da cor de fundo. */
+@media (forced-colors: active) {
+  body { background: Canvas; color: CanvasText; }
+  header, footer, section, form { border-color: CanvasText; box-shadow: none; }
+  nav a { color: LinkText; border: 1px solid CanvasText; }
+  nav a.bg-brasa { background: Highlight; color: HighlightText; border: 2px solid Highlight; font-weight: bold; }
+  button { background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; box-shadow: none; }
+  button.bg-brasa { border: 2px solid ButtonText; font-weight: bold; }
+  button:disabled { color: GrayText; border: 1px dashed GrayText; }
+  input, select { background: Field; color: FieldText; border: 1px solid FieldText; }
+  input::placeholder { color: GrayText; }
+  .skip-link { background: Canvas; color: LinkText; border: 1px solid CanvasText; }
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .bg-red-100 { background: Canvas; color: CanvasText; border: 2px solid CanvasText; }
+  .bg-amber-100 { background: Canvas; color: CanvasText; border: 1px dashed CanvasText; }
+  .bg-green-100 { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+  .bg-orange-100 { background: Canvas; color: CanvasText; border: 1px dotted CanvasText; }
+  .border-alerta { border: 2px solid Highlight; }
+  [role="alert"] { background: Canvas; color: CanvasText; border: 2px solid CanvasText; font-weight: bold; }
+  [role="status"] { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+  table th, table td { border-color: CanvasText; }
+  ::selection { background: Highlight; color: HighlightText; }
+}
