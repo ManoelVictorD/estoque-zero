@@ -49,8 +49,8 @@ export function Movimentacoes() {
                   </span>
                 </td>
                 <td className="px-4 py-3 font-bold">{m.type === "in" ? "+" : "−"}{m.quantity}</td>
-                <td className="px-4 py-3">{m.reason || "—"}</td>
-                <td className="px-4 py-3 text-xs text-tinta-soft">{m.created_by ?? "—"}</td>
+                <td className="px-4 py-3">{m.reason || "-"}</td>
+                <td className="px-4 py-3 text-xs text-tinta-soft">{m.created_by ?? "-"}</td>
               </tr>
             ))}
             {movements.length === 0 && (

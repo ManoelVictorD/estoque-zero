@@ -137,7 +137,7 @@ export function Produtos() {
               className="mt-1 w-full rounded-xl border border-pessego bg-creme px-3 py-2 outline-none focus:border-brasa" placeholder="Arroz branco 5 kg" />
           </label>
           <label className="block">
-            <span className="text-sm font-bold">SKU (opcional — gerado se vazio)</span>
+            <span className="text-sm font-bold">SKU (opcional, gerado se vazio)</span>
             <input value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })}
               className="mt-1 w-full rounded-xl border border-pessego bg-creme px-3 py-2 outline-none focus:border-brasa" placeholder="ARZ-001" />
           </label>
@@ -238,7 +238,7 @@ export function Produtos() {
       {moveFor && (
         <form onSubmit={submitMovement} className="rounded-2xl border-2 border-brasa bg-white p-4 shadow-sm">
           <h2 className="font-display text-xl font-bold">
-            {moveType === "out" ? "Saída" : "Entrada"} — {moveFor.name}
+            {moveType === "out" ? "Saída" : "Entrada"}: {moveFor.name}
           </h2>
           <p className="text-sm text-tinta-soft">Saldo atual: {moveFor.stock} {moveFor.unit} · mínimo: {moveFor.min_stock}</p>
           <div className="mt-3 flex flex-wrap gap-3">

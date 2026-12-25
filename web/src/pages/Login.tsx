@@ -29,8 +29,7 @@ export function Login() {
         <div className="rounded-3xl border-2 border-brasa bg-white p-8 shadow-lg">
           <h1 className="font-display text-4xl font-bold text-brasa">Estoque Zero</h1>
           <p className="mt-2 text-tinta-soft">
-            A loja descobre a falta de estoque <strong className="text-tinta">na hora da venda</strong> —
-            não na hora da venda perdida.
+            A loja descobre a falta de estoque <strong className="text-tinta">na hora da venda</strong>, não na hora da venda perdida.
           </p>
           <form onSubmit={submit} className="mt-6 space-y-4">
             <label className="block">
@@ -73,7 +72,7 @@ export function Login() {
           <div aria-hidden="true" className="mt-6 space-y-2 border-t border-dashed border-pessego pt-4 text-sm">
             <p className="font-bold text-tinta">Como o alerta chega</p>
             <p className="rounded-xl bg-creme px-3 py-2 text-tinta-soft">
-              <strong className="text-brasa">Estoque mínimo:</strong> Café torrado 500g — restam 3 un.
+              <strong className="text-brasa">Estoque mínimo:</strong> Café torrado 500g, restam 3 un.
               (mínimo 10). Reponha antes da próxima venda.
             </p>
             <p className="rounded-xl bg-creme px-3 py-2 text-tinta-soft">

@@ -56,7 +56,7 @@ export function Layout({ me, children }: { me: Me; children: ReactNode }) {
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
       <footer className="mx-auto max-w-6xl px-4 pb-6 text-xs text-tinta-soft">
-        Estoque Zero — controle de estoque multi-loja com alerta de mínimo no WhatsApp.
+        Estoque Zero, controle de estoque multi-loja com alerta de mínimo no WhatsApp.
         Seus dados ficam na sua loja: nenhuma outra loja vê os seus.
       </footer>
     </div>

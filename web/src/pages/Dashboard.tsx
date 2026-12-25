@@ -24,7 +24,7 @@ export function Dashboard() {
         <h1 className="font-display text-3xl font-bold">Como está a sua prateleira hoje?</h1>
         <p className="text-tinta-soft">
           {stats.activeAlerts > 0
-            ? `${stats.activeAlerts} ${stats.activeAlerts === 1 ? "produto precisa" : "produtos precisam"} de reposição agora — o alerta já foi para o seu WhatsApp.`
+            ? `${stats.activeAlerts} ${stats.activeAlerts === 1 ? "produto precisa" : "produtos precisam"} de reposição agora, o alerta já foi para o seu WhatsApp.`
             : "Nenhum produto abaixo do mínimo. Quando algum cair, o alerta chega no seu WhatsApp."}
         </p>
       </div>
@@ -38,7 +38,7 @@ export function Dashboard() {
 
       {critical.length > 0 && (
         <section className="rounded-2xl border-2 border-alerta bg-pessego-soft p-4">
-          <h2 className="font-display text-xl font-bold text-alerta">Repor agora — abaixo do mínimo</h2>
+          <h2 className="font-display text-xl font-bold text-alerta">Repor agora: abaixo do mínimo</h2>
           <p className="text-sm text-tinta-soft">Estes produtos estão no nível de alerta. Cada dia sem repor é venda perdida.</p>
           <ul className="mt-3 divide-y divide-pessego">
             {critical.map((p) => (
@@ -60,7 +60,7 @@ export function Dashboard() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="rounded-2xl border border-pessego bg-white p-4 shadow-sm">
-          <h2 className="font-display text-xl font-bold">Últimos 7 dias — entradas × saídas</h2>
+          <h2 className="font-display text-xl font-bold">Últimos 7 dias: entradas × saídas</h2>
           <p className="text-xs text-tinta-soft">Quantidade de unidades por dia.</p>
           <div className="mt-4 flex h-40 items-end gap-2">
             {perDay.map((d) => (
@@ -106,7 +106,7 @@ export function Dashboard() {
                   </span>
                   <span className="min-w-0 flex-1 truncate">
                     <strong>{m.product_name}</strong> · {m.quantity} un.
-                    {m.reason ? ` — ${m.reason}` : ""}
+                    {m.reason ? `, ${m.reason}` : ""}
                   </span>
                   <span className="text-xs text-tinta-soft">{formatDateTime(m.created_at)}</span>
                 </li>

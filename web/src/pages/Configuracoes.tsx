@@ -52,7 +52,7 @@ export function Configuracoes({ me }: { me: Me }) {
         <h1 className="font-display text-3xl font-bold">Configurações da loja</h1>
         <p className="text-tinta-soft">
           O número de WhatsApp é o destino dos alertas de estoque mínimo. Sem ele, o alerta só
-          aparece no painel — a venda continua sendo perdida em silêncio.
+          aparece no painel, a venda continua sendo perdida em silêncio.
         </p>
       </div>
 
@@ -72,7 +72,7 @@ export function Configuracoes({ me }: { me: Me }) {
             placeholder="+5511999999999" />
           <span className="text-xs text-tinta-soft">
             O número do dono ou do responsável pelo estoque. O envio usa a WhatsApp Cloud API
-            (caminho oficial da Meta) — veja docs/whatsapp.md. Na demo, o provedor é "log" e
+            (caminho oficial da Meta), veja docs/whatsapp.md. Na demo, o provedor é "log" e
             nada é enviado de verdade.
           </span>
         </label>
@@ -88,7 +88,7 @@ export function Configuracoes({ me }: { me: Me }) {
       <section className="max-w-xl rounded-2xl border border-pessego bg-white p-5 shadow-sm">
         <h2 className="font-display text-xl font-bold">Seus dados (LGPD)</h2>
         <p className="text-sm text-tinta-soft">
-          Você pode exportar tudo o que a loja tem aqui — produtos, movimentações e alertas — ou
+          Você pode exportar tudo o que a loja tem aqui, produtos, movimentações e alertas, ou
           apagar a conta inteira. A exclusão é imediata e apaga a loja, os usuários e o histórico.
         </p>
         <div className="mt-3 flex gap-2">
@@ -101,7 +101,7 @@ export function Configuracoes({ me }: { me: Me }) {
 
       <section className="rounded-2xl border border-pessego bg-white p-5 shadow-sm">
         <h2 className="font-display text-xl font-bold">Trilha de auditoria</h2>
-        <p className="text-sm text-tinta-soft">Quem fez o quê, e quando. A trilha é só de acréscimo — ninguém edita nem apaga.</p>
+        <p className="text-sm text-tinta-soft">Quem fez o quê, e quando. A trilha é só de acréscimo, ninguém edita nem apaga.</p>
         <ul className="mt-3 divide-y divide-creme-deep text-sm">
           {audit.slice(0, 20).map((e) => (
             <li key={String(e.id)} className="py-1.5">
