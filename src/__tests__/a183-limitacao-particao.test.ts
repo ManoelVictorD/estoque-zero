@@ -32,7 +32,7 @@ describe("limitacao adaptativa WhatsApp (ESP-10)", () => {
 
   it("sucesso mantem a porta aberta", async () => {
     const fetchFn = async () => ({ ok: true, status: 200, text: async () => "{}" });
-    const lim = new LimitacaoEnvioWhatsApp({ sorteio: () => 0.99 });
+    const lim = new LimitacaoEnvioWhatsApp({ sorteio: () => 0 });
     const sender = new CloudWhatsAppSender("token", "12345", "v20.0", fetchFn, lim);
     expect((await sender.send("5531999991234", "alerta")).ok).toBe(true);
     expect((await sender.send("5531999991234", "alerta")).ok).toBe(true);
