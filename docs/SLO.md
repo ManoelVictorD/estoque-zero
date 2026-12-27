@@ -33,3 +33,15 @@ Disponibilidade pela sonda do operador sobre `/health`; alerta, pela
 trilha de auditoria e pelo registro de envios. Mês sem sonda é mês sem
 SLO comprovado. Revisão a cada release maior e na entrada da primeira
 loja real, quando a sonda passa a ser externa.
+
+## Limitação adaptativa do cliente WhatsApp (2026-12-27, A183)
+
+Cliente coberto: envio de alerta de estoque mínimo pela WhatsApp
+Cloud API, com cota por número e recusa por sobrecarga. Janela
+declarada de 60 segundos, K igual a 2, probabilidade de aceitar igual
+a max(0, (aceitos menos 2 vezes recusados) dividido por tentados mais
+1). Rajada de produtos caindo ao mínimo com a Meta recusando faz os
+envios seguintes serem recusados no próprio servidor, sem chamada de
+rede, protegendo a qualidade do número da loja; os alertas esperam na
+outbox e saem quando a janela vira. O provedor de log da demonstração
+não chama rede e não passa pelo limitador.

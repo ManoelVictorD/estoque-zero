@@ -84,3 +84,37 @@ válida para AUD-01..05.
 | AUD-07 Full-stack | PASSA | Contrato e fluxo intactos; suíte completa 82/82 verde |
 | AUD-08 Arsenal/referências | PASSA | Recomendação CodeQL/CWE-367 (descritor em vez de caminho) aplicada e travada por teste |
 | AUD-09 Cético independente | PASSA | Tentativa de refutação: gate continua reprovando espaço final e falta de quebra final (testes negativos verdes); nenhum stat/exists por caminho restou nos scripts corrigidos |
+
+## Passada ESP-08 a ESP-14 de 2026-12-27 (baseline A183)
+
+Base conferida: dccbed0. Estoque multi-loja em Fastify com Postgres,
+alerta de mínimo por WhatsApp e painel web para o dono da loja.
+
+- ESP-08 desktop: N/A. É serviço web com painel no navegador; não há
+  Electron nem binário desktop entregue.
+- ESP-09 IoT: N/A. Nenhum firmware ou sensor de prateleira; a baixa de
+  estoque é registrada pela loja no sistema.
+- ESP-10 limitação adaptativa no cliente: PASSA. O cliente da
+  WhatsApp Cloud API conta envios tentados e aceitos em janela de 60
+  segundos, K igual a 2, e recusa localmente sem rede quando a Meta
+  recusa por cota ou sobrecarga, em
+  src/services/limitacaoAdaptativa.ts ligado no CloudWhatsAppSender.
+  Resposta 429 ou 5xx conta como recusa; erro de configuração 4xx não
+  derruba a probabilidade. O alerta recusado fica na outbox e o
+  dispatcher tenta depois, sem duplicar aviso.
+- ESP-11 WebSocket com origem estranha: N/A. O produto fala HTTP com
+  cookie e cabeçalhos; o único WebSocket do repositório é o cliente
+  CDP local do script de conferência de console, sem autenticação de
+  usuário nem dado sensível, fora da superfície do produto.
+- ESP-12 teste decidido antes da entrega (SSDF PW.8): PASSA. Tipos
+  pelo ponto cego da revisão: limitador provado com fetch simulado
+  contando chamadas de rede, partição da máscara e da mensagem de
+  alerta, testes adversariais de login e de rota já no CI e mutação
+  com Stryker. Achado triado: nenhum alerta duplicado sob recusa
+  local, porque a outbox continua dona do reenvio.
+- ESP-13 governança em privacidade (LGPD, art. 50): PASSA, programa
+  em PRIVACY.md sobre telefone do dono, usuários da loja e alertas.
+- ESP-14 partição de equivalência (ISTQB 4.2.1): PASSA, 6 de 6
+  partições de máscara e mensagem em
+  src/__tests__/a183-limitacao-particao.test.ts, incluindo número
+  vazio e saldo zerado.

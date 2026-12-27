@@ -1,4 +1,5 @@
 import { config } from "../config.js";
+import { LimitacaoEnvioWhatsApp } from "./limitacaoAdaptativa.js";
 
 /**
  * WhatsApp — envio do alerta de estoque mínimo.
@@ -66,11 +67,20 @@ export class CloudWhatsAppSender implements WhatsAppSender {
     private readonly phoneNumberId: string,
     private readonly apiVersion: string,
     private readonly fetchFn: FetchFn = fetch as unknown as FetchFn,
+    private readonly limitacao: LimitacaoEnvioWhatsApp = new LimitacaoEnvioWhatsApp(),
   ) {}
 
   async send(destination: string, message: string): Promise<SendResult> {
     if (!this.token || !this.phoneNumberId) {
       return { ok: false, error: "WhatsApp Cloud API não configurado (WHATSAPP_TOKEN / WHATSAPP_PHONE_NUMBER_ID)." };
+    }
+    // Limitacao adaptativa (A183, ESP-10): sob recusa da Cloud API, o
+    // envio e recusado localmente, sem rede, e a outbox tenta depois.
+    if (!this.limitacao.permitirEnvio()) {
+      return {
+        ok: false,
+        error: "Envio recusado localmente pela limitacao adaptativa (Cloud API sob sobrecarga).",
+      };
     }
     const url = `https://graph.facebook.com/${this.apiVersion}/${this.phoneNumberId}/messages`;
     try {
@@ -92,14 +102,18 @@ export class CloudWhatsAppSender implements WhatsAppSender {
           }),
         });
         if (!res.ok) {
+          if (res.status === 429 || res.status >= 500) this.limitacao.registrarRecusado();
+          else this.limitacao.registrarAceito();
           const detail = await res.text();
           return { ok: false, error: `Cloud API HTTP ${res.status}: ${detail.slice(0, 200)}` };
         }
+        this.limitacao.registrarAceito();
         return { ok: true };
       } finally {
         clearTimeout(timer);
       }
     } catch (err) {
+      this.limitacao.registrarRecusado();
       return { ok: false, error: err instanceof Error ? err.message : "Erro de rede ao enviar." };
     }
   }
