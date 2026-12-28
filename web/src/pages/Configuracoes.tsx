@@ -11,7 +11,7 @@ export function Configuracoes({ me }: { me: Me }) {
   const [exported, setExported] = useState("");
 
   useEffect(() => {
-    api.auditLog().then((d) => setAudit(d.entries)).catch(() => undefined);
+    api.auditLog().then((d) => setAudit(d.entries)).catch(() => { /* Trilha indisponivel nao bloqueia salvar as configuracoes; a lista fica vazia nesta visita. */ });
   }, []);
 
   const save = async (e: React.FormEvent) => {

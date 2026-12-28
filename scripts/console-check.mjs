@@ -228,7 +228,7 @@ async function launchChrome(attempt) {
     await sleep(250);
   }
   proc.kill("SIGKILL");
-  await rm(dir, { recursive: true, force: true }).catch(() => {});
+  await rm(dir, { recursive: true, force: true }).catch(() => { /* Perfil temporario preso nao muda o veredito do console. */ });
   throw new Error(
     `tentativa ${attempt}: Chromium não respondeu no CDP` +
       (exitInfo ? ` (${exitInfo})` : " em 60s") +
@@ -370,7 +370,7 @@ try {
   try {
     ws?.close();
   } catch {
-    // ignore
+    // Socket ja fechado pelo Chromium: fechar de novo nao muda o veredito.
   }
   chrome.kill("SIGTERM");
   // Mata o Chrome e espera antes de remover o perfil: remover cedo demais

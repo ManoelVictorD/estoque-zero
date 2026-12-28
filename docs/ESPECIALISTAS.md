@@ -118,3 +118,12 @@ alerta de mínimo por WhatsApp e painel web para o dono da loja.
   partições de máscara e mensagem em
   src/__tests__/a183-limitacao-particao.test.ts, incluindo número
   vazio e saldo zerado.
+
+## ESP-15 a ESP-21 (2026-12-28)
+
+Matriz conferida no código e aplicada nesta passada. ESP-15 N/A:
+painel da loja em tabelas e cartões de texto; nenhuma imagem de conteúdo pede srcset. ESP-16 PASSA: cada rota da loja (painel, produtos, movimentações, alertas, configurações e entrar) atualiza o título ao navegar. ESP-17 PASSA:
+trilha de auditoria indisponível, perfil temporário preso, socket já fechado e rotas já removidas ganharam justificativa no lugar; check-links declara o arquivo pulado. ESP-18 PASSA: .env.example existente completado com CHROME_PATH, CHROMIUM_EXECUTABLE, ESP14_ROOT e CI, que eram lidos sem documentação. ESP-19 PASSA: No ci.yml, dependency review só em pull request, fail-on-severity high, ação fixada por SHA completo. ESP-20 PASSA: O docs/SLO.md ganhou critério próprio de chamado humano, sem chamado quando falta urgência, ação possível ou impacto visível. ESP-21 N/A:
+saldo, alerta de mínimo e envio por regra de negócio, sem treino nem serviço de modelo.
+
+Linha da matriz desta loja: ESP-15 N/A, ESP-16 PASSA, ESP-17 PASSA, ESP-18 PASSA, ESP-19 PASSA, ESP-20 PASSA e ESP-21 N/A.

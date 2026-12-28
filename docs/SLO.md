@@ -45,3 +45,14 @@ envios seguintes serem recusados no próprio servidor, sem chamada de
 rede, protegendo a qualidade do número da loja; os alertas esperam na
 outbox e saem quando a janela vira. O provedor de log da demonstração
 não chama rede e não passa pelo limitador.
+
+## Quando chamar uma pessoa (ESP-20, 2026-12-28)
+
+Chama uma pessoa somente com urgência, ação possível e impacto
+visível presentes juntos. Urgência é a loja vendendo sem saber que o
+estoque acabou, ou alerta de mínimo disparando para o número errado;
+ação possível é pausar o envio, corrigir o cadastro do número,
+restaurar o serviço ou avisar a loja pelo canal conhecido; impacto
+visível é saldo errado na tela, alerta que não chega ou chega em
+duplicidade. Sem um dos três, o fato entra no registro e na issue da
+rotina: sonda falhando uma vez, sem loja afetada, não chama ninguém.

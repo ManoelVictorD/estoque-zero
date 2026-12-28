@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { api, type Me } from "./lib/api";
 import { Layout } from "./components/Layout";
 import { Login } from "./pages/Login";
@@ -8,6 +8,23 @@ import { Produtos } from "./pages/Produtos";
 import { Movimentacoes } from "./pages/Movimentacoes";
 import { Alertas } from "./pages/Alertas";
 import { Configuracoes } from "./pages/Configuracoes";
+
+const TITULOS: Record<string, string> = {
+  "/": "Painel: Estoque Zero, nunca mais venda perdida por falta",
+  "/produtos": "Produtos: Estoque Zero",
+  "/movimentacoes": "Movimentações: Estoque Zero",
+  "/alertas": "Alertas de estoque mínimo: Estoque Zero",
+  "/configuracoes": "Configurações da loja: Estoque Zero",
+  "/login": "Entrar: Estoque Zero",
+};
+
+function TituloDaRota() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    document.title = TITULOS[pathname] ?? TITULOS["/"];
+  }, [pathname]);
+  return null;
+}
 
 function Shell() {
   const [me, setMe] = useState<Me | null>(null);
@@ -43,6 +60,7 @@ function Shell() {
 export function App() {
   return (
     <BrowserRouter>
+      <TituloDaRota />
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/*" element={<Shell />} />
